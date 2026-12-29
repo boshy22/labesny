@@ -7,6 +7,8 @@ new MutationObserver(()=>localize($('#toast'))).observe($('#toast'),{childList:t
 let S,PR,U,slide=0;
 let cart=ls.get('cart',[]),wish=ls.get('wish',[]);
 const go=h=>location.hash===h?render():location.hash=h;
+// أرقام عربي أو إنجليزي، ولو الرقم مصري من غير كود الدولة بنضيف 20
+const waNumber=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'').replace(/^0(?=1\d{9}$)/,'20');
 const count=()=>cart.reduce((n,i)=>n+i.qty,0);
 function nav(r){document.body.className='store';$('#nav').innerHTML=`<div class="top"><button id="lang">🌐 ${lang==='en'?'العربية':'English'}</button><button id="mode" aria-label="الوضع الغامق أو الفاتح">${dark?'☀️':'🌙'}</button><span>🎧 ${esc(S.top1)}</span><span>🛡️ ${esc(S.top2)}</span></div><div class="bar"><a href="#home" class="logo"><img src="${esc(S.logo)}" alt="لبسني"></a><nav>${[['home','الرئيسية'],['cat/الملابس','الملابس'],['cat/الأحذية','الأحذية'],['cat/الإكسسوارات','الإكسسوارات'],['offers','العروض']].map(([h,t])=>`<a href="#${h}" class="${r===h?'on':''}">${t}</a>`).join('')}</nav>
 <input id="q" placeholder="🔍 ابحث عن منتج..." aria-label="بحث"><div class="icons"><a href="#cart">🛒 السلة<sup>${count()}</sup></a><a href="#wish">♡ المفضلة</a><a href="#${U?'settings':'login'}">👤 حسابي</a></div></div>`;
@@ -58,7 +60,7 @@ else if(d.slide)slide=(slide+ +d.slide+S.slides.length)%S.slides.length;
 else if(b.id==='logout'){await DB.logout();U=null;return go('#home')}
 else if(b.id==='lang'){lang=lang==='en'?'ar':'en';ls.set('lang',lang)}
 else if(b.id==='mode'){dark=!dark;ls.set('dark',dark)}
-else if(b.id==='chat')return S.whatsapp?window.open('https://wa.me/'+S.whatsapp.replace(/\D/g,'')):toast('رقم الواتساب لسه ما اتضافش');
+else if(b.id==='chat'){const n=waNumber(S.whatsapp||S.phone);return n?window.open('https://wa.me/'+n):toast('رقم الواتساب لسه ما اتضافش')}
 else if(b.id==='google')return sb?sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}):toast('محتاج ربط Supabase');
 else return;
 ls.set('cart',cart);ls.set('wish',wish);render()});
