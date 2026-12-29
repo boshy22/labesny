@@ -10,7 +10,7 @@ const num=o=>'#'+String(o.id).slice(0,6).toUpperCase();
 const date=d=>new Date(d).toLocaleDateString(T('ar-EG','en-GB'));
 const hit=(...v)=>!q||v.join(' ').toLowerCase().includes(q.toLowerCase());
 const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')||`<tr><td colspan="${head.length}">${T('لا توجد بيانات لسه','No data yet')}</td></tr>`}</table></div>`;
-const place=o=>`${esc(o.address||'—')}<br>`+(mapLink(o.location)||(o.address?`<a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}" target="_blank" rel="noopener">🔎 ${T('بحث بالعنوان','Search address')}</a>`:''));
+const place=o=>`<div class="place"><span>${esc(o.address||'—')}</span>`+(mapLink(o.location)||(o.address?`<a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}" target="_blank" rel="noopener">🔎 ${T('بحث بالعنوان','Search address')}</a>`:''))+'</div>';
 const orderTable=a=>table([T('رقم الطلب','Order'),T('العميل','Customer'),T('العنوان واللوكيشن','Address'),T('التاريخ','Date'),T('الإجمالي','Total'),T('الحالة','Status')],a.map(o=>`<tr><td>${esc(num(o))}</td><td>${esc(o.name)}<br><small dir="ltr">${esc(o.phone)}</small></td><td>${place(o)}</td><td>${date(o.created_at)}</td><td>${money(o.total)}</td><td>${badge(o.status)}</td></tr>`));
 function chart(){const v=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return sum(live().filter(o=>new Date(o.created_at).toDateString()===d.toDateString()))}),max=Math.max(...v,1),p=v.map((n,i)=>[i*600/13,175-n/max*160]);
 const line=p.map(([x,y],i)=>i?`C${x-23},${p[i-1][1]} ${x-23},${y} ${x},${y}`:`M${x},${y}`).join('');
