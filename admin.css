@@ -55,3 +55,20 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--bg);border:1px s
 @media(max-width:600px){.oline{grid-template-columns:1fr 1fr}}
 
 .place{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:170px}.place .link{font-size:12px;padding:3px 10px}
+
+/* الموبايل: شريط سفلي والجداول كروت */
+@media(max-width:700px){
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.shell{display:block}
+.side{position:fixed;inset:auto 0 0 0;z-index:5;height:auto;display:flex;flex-direction:row;overflow-x:auto;background:var(--panel);border-top:1px solid var(--line);border-bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.side button{flex:1 0 auto;font-size:11px;text-align:center;padding:6px 10px}
+.top{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.top .link,.top #add{display:none}
+.top #q{flex:1;flex-basis:140px;min-width:0}
+input,select,textarea{font-size:16px}
+.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block;width:100%;min-width:0}
+.scroll tr:first-child{display:none}
+.scroll tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 0}
+.scroll td{border:0;padding:5px 12px;text-align:start}
+.scroll td[data-l]{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.scroll td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:12px}
+.cols{grid-template-columns:1fr}.place{min-width:0;align-items:flex-end}}

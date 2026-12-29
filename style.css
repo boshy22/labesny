@@ -78,3 +78,11 @@ body.store.dark{background:#121110;color:#f2efe9}.dark header,.store.dark header
 .account>*,.fields>*{min-width:0}.fields{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.panel input{max-width:100%}.mapbox .row span{display:flex;gap:6px;flex-wrap:wrap}
 .pills input[type=radio]{width:1px;height:1px;margin:0;padding:0}.pills label{position:relative}
 .geo-search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.geo-search input{flex:1;min-width:180px;width:auto!important}
+
+/* الموبايل */
+@media(max-width:700px){
+.top{padding-top:calc(6px + env(safe-area-inset-top,0px))}.top span{display:none}
+.bar{gap:8px;padding:8px 12px}.bar .logo img{height:44px;width:auto}
+.bar nav{order:6;flex-basis:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap}
+.bar .icons{margin-inline-start:auto;font-size:13px}
+input,select,textarea{font-size:16px}}
