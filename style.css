@@ -77,3 +77,4 @@ body.store.dark{background:#121110;color:#f2efe9}.dark header,.store.dark header
 @media(max-width:700px){.account{grid-template-columns:minmax(0,1fr)}.menu{display:flex;overflow-x:auto;min-width:0}.menu a,.menu button{white-space:nowrap}.menu hr{display:none}}
 .account>*,.fields>*{min-width:0}.fields{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.panel input{max-width:100%}.mapbox .row span{display:flex;gap:6px;flex-wrap:wrap}
 .pills input[type=radio]{width:1px;height:1px;margin:0;padding:0}.pills label{position:relative}
+.geo-search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.geo-search input{flex:1;min-width:180px;width:auto!important}
