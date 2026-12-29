@@ -27,4 +27,6 @@ const DB={
  async addOrder(o){if(sb)return ok(await sb.from('orders').insert(o));ls.set('orders',[{...o,id:crypto.randomUUID(),status:'قيد التجهيز',created_at:new Date().toISOString()},...ls.get('orders',[])])},
  async setStatus(id,status){sb?ok(await sb.from('orders').update({status}).eq('id',id)):ls.set('orders',ls.get('orders',[]).map(o=>o.id===id?{...o,status}:o))}
 };
+const ST={'قيد التجهيز':['wait','⏳'],'تم الشحن':['ship','🚚'],'تم التوصيل':['done','✅'],'ملغي':['off','✖']};
+const badge=s=>`<span class="status ${ST[s]?.[0]||''}">${ST[s]?.[1]||''} ${esc(s)}</span>`;
 const theme=s=>{document.documentElement.style.setProperty('--y',s.primary);document.documentElement.style.setProperty('--k',s.dark)};
