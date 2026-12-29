@@ -44,31 +44,20 @@ const reset=n=>authBox('🔒<br>لا تقلق، سنساعدك في استعاد
 function cartView(){const lines=cart.map((i,n)=>({...i,n,p:PR.find(p=>p.id===i.id)})).filter(i=>i.p),sub=lines.reduce((t,i)=>t+price(i.p)*i.qty,0);
 if(!lines.length)return'<div class="box"><h2>السلة فاضية</h2><a class="btn" href="#all">ابدأ التسوق</a></div>';
 return`<div class="row"><h2>🛒 سلة التسوق</h2><a href="#all">متابعة التسوق ←</a></div><div class="two"><div>${lines.map(i=>`<div class="box line"><img src="${esc(i.p.image)}" alt=""><div><h3>${esc(i.p.name)} ${esc(i.size)}</h3><b>${money(price(i.p))}</b></div><span><button data-qty="${i.n},1">+</button> ${i.qty} <button data-qty="${i.n},-1">−</button></span><button data-del="${i.n}" aria-label="حذف">🗑</button></div>`).join('')}</div>
-<form class="box" id="checkout"><p class="row">المجموع الفرعي<span>${money(sub)}</span></p><p class="row">رسوم التوصيل<span>${money(S.delivery)}</span></p><h3 class="row">المجموع الكلي<span>${money(sub+ +S.delivery)}</span></h3>${input('name','الاسم','text',U?.name)}${input('phone','رقم الهاتف','tel',U?.phone)}${input('address','العنوان','text',U?.address)}<p>الدفع عند الاستلام</p><button class="btn">إتمام الشراء ←</button></form></div>`}
-const side=r=>`<aside class="menu">${[['settings','الملف الشخصي'],['security','الأمان والخصوصية'],['notifications','الإشعارات'],['address','العناوين'],['payment','طرق الدفع'],['orders','طلباتي'],['about','حول التطبيق']].map(([h,t])=>`<a class="${r===h?'on':''}" href="#${h}">${t}</a>`).join('')}<button id="logout">تسجيل الخروج</button></aside>`;
-const save='<button class="btn">حفظ التغييرات</button>';
-async function account(r){let b;
-if(r==='orders'){b='<h2>طلباتي</h2>'+((await DB.orders(true)).map(o=>`<div class="box"><div class="row"><span>${new Date(o.created_at).toLocaleDateString('ar-EG')}</span>${badge(o.status)}<b>${money(o.total)}</b></div><details><summary>تفاصيل الطلب</summary>${o.items.map(i=>`<p>${esc(i.name)} ${esc(i.size)} × ${+i.qty}</p>`).join('')}<p>${esc(o.address)}</p></details></div>`).join('')||'<p>لسه معملتش طلبات.</p>')}
-else if(r==='security')b=`<h2>الأمان والخصوصية</h2><form id="newpass">${input('password','كلمة المرور الجديدة','password')}${save}</form>`;
-else if(r==='notifications')b=`<h2>الإشعارات</h2><form id="profile"><label><input type="checkbox" name="notify" ${U.notify?'checked':''}> أرسلوا لي العروض بالبريد</label>${save}</form>`;
-else if(r==='address')b=`<h2>العناوين</h2><form id="profile">${input('address','العنوان','text',U.address)}${save}</form>`;
-else if(r==='payment')b='<h2>طرق الدفع</h2><p>المتاح حالياً: الدفع عند الاستلام.</p>';
-else if(r==='about')b=`<h2>حول التطبيق</h2><p>${esc(S.about)}</p><p>${[S.phone,S.email,S.storeAddress].filter(Boolean).map(esc).join('<br>')}</p>`;
-else b=`<h2>الملف الشخصي</h2><p>${esc(U.email)}</p><form id="profile">${input('name','الاسم','text',U.name)}${input('phone','رقم الهاتف','tel',U.phone)}${save}</form>`;
-return`<div class="account">${side(r)}<section class="box">${b}</section></div>`}
+<form class="box" id="checkout"><p class="row">المجموع الفرعي<span>${money(sub)}</span></p><p class="row">رسوم التوصيل<span>${money(S.delivery)}</span></p><h3 class="row">المجموع الكلي<span>${money(sub+ +S.delivery)}</span></h3>${input('name','الاسم','text',U?.name)}${input('phone','رقم الهاتف','tel',PF.phone||U?.phone)}${input('address','العنوان','text',[PF.address||U?.address,PF.details,PF.landmark].filter(Boolean).join('، '))}${PF.location?'<label><input type="checkbox" name="sendloc" checked> إرفاق موقعي على الخريطة (اختياري)</label>':''}<p>الدفع عند الاستلام</p><button class="btn">إتمام الشراء ←</button></form></div>`}
 async function render(){const h=decodeURIComponent(location.hash.slice(1))||'home',[r,a='']=h.split('/');nav(h);let v;
 if(['settings','security','notifications','address','payment','orders','about'].includes(r))v=U?await account(r):login();
 else if(r==='login'||r==='signup')v=login(r==='signup');
 else if(r==='reset'||r==='newpass')v=reset(r==='newpass');
 else if(r==='product')v=productView(a);
-else if(r==='cart')v=cartView();
+else if(r==='cart'){PF=U?await DB.profile():{};v=cartView()}
 else if(r==='cat')v=grid(esc(a),PR.filter(p=>p.category===a||S.categories.some(c=>c.group===a&&c.name===p.category)));
 else if(r==='offers')v=grid('العروض',PR.filter(p=>p.discount>0));
 else if(r==='wish')v=grid('المفضلة',PR.filter(p=>wish.includes(p.id)));
 else if(r==='search')v=grid('نتائج البحث',PR.filter(p=>p.name.includes(a)));
 else if(r==='all')v=grid('كل المنتجات',PR);
 else v=home();
-$('#app').innerHTML=v;look();localize($('#app'));localize($('#nav'))}
+$('#app').innerHTML=v;look();localize($('#app'));localize($('#nav'));afterAccount()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.thumb){const m=$('.main-pic img');m.src=d.src;m.dataset.k=d.thumb;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
 if(d.zoom)return zoom(pics(PR.find(p=>p.id===d.zoom)),+b.querySelector('img').dataset.k);
@@ -91,6 +80,6 @@ else if(f.id==='newpass'){if(sb)ok(await sb.auth.updateUser({password:d.password
 else if(f.id==='profile'){if(f.elements.notify)d.notify=!!d.notify;await DB.updateUser(d);U=await DB.user();toast('تم الحفظ')}
 else if(f.id==='checkout'){if(!U){toast('سجل دخول الأول');return go('#login')}
 const items=cart.map(i=>{const p=PR.find(p=>p.id===i.id);return p&&{...i,name:p.name,price:price(p)}}).filter(Boolean);
-await DB.addOrder({user_id:U.id,...d,items,total:items.reduce((t,i)=>t+i.price*i.qty,+S.delivery)});PR=await DB.products();cart=[];ls.set('cart',cart);toast('طلبك وصلنا');go('#orders')}});
+const{sendloc,...info}=d;await DB.addOrder({user_id:U.id,...info,...(sendloc&&PF.location&&{location:PF.location}),items,total:items.reduce((t,i)=>t+i.price*i.qty,+S.delivery)});PR=await DB.products();cart=[];ls.set('cart',cart);toast('طلبك وصلنا');go('#orders')}});
 (async()=>{if(ls.get('forget')&&!sessionStorage.getItem('alive'))await DB.logout();[S,PR,U]=await Promise.all([DB.settings(),DB.products(),DB.user()]);theme(S);dark??=!!S.darkDefault;
 if(location.search.includes('recover')){history.replaceState(null,'',location.pathname+'#newpass')}addEventListener('hashchange',()=>{scrollTo(0,0);render()});render()})();
