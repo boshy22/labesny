@@ -69,6 +69,6 @@ else if(f.id==='newpass'){if(sb)ok(await sb.auth.updateUser({password:d.password
 else if(f.id==='profile'){if(f.elements.notify)d.notify=!!d.notify;await DB.updateUser(d);U=await DB.user();toast('تم الحفظ')}
 else if(f.id==='checkout'){if(!U){toast('سجل دخول الأول');return go('#login')}
 const items=cart.map(i=>{const p=PR.find(p=>p.id===i.id);return p&&{...i,name:p.name,price:price(p)}}).filter(Boolean);
-await DB.addOrder({user_id:U.id,...d,items,total:items.reduce((t,i)=>t+i.price*i.qty,+S.delivery)});cart=[];ls.set('cart',cart);toast('طلبك وصلنا');go('#orders')}});
+await DB.addOrder({user_id:U.id,...d,items,total:items.reduce((t,i)=>t+i.price*i.qty,+S.delivery)});PR=await DB.products();cart=[];ls.set('cart',cart);toast('طلبك وصلنا');go('#orders')}});
 (async()=>{if(ls.get('forget')&&!sessionStorage.getItem('alive'))await DB.logout();[S,PR,U]=await Promise.all([DB.settings(),DB.products(),DB.user()]);theme(S);dark??=!!S.darkDefault;
 if(location.search.includes('recover')){history.replaceState(null,'',location.pathname+'#newpass')}addEventListener('hashchange',render);render()})();
