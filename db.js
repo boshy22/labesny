@@ -1,4 +1,17 @@
-const C=window.CONFIG, sb=C.SUPABASE_URL?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{flowType:'pkce'}}):null;
+// كل تاب له جلسته (sessionStorage)، وlocalStorage بس علشان التاب الجديد يفتح على آخر دخول. '' معناها خرج من التاب ده
+const parse=v=>{try{return JSON.parse(v)}catch{return null}};
+const tabStorage={
+ getItem(k){const mine=sessionStorage.getItem(k),last=localStorage.getItem(k);
+  if(mine===null){if(last!==null)sessionStorage.setItem(k,last);return last}
+  if(mine==='')return null;
+  const a=parse(mine),b=parse(last);
+  if(a?.user&&a.user.id===b?.user?.id&&b.expires_at>a.expires_at){sessionStorage.setItem(k,last);return last}
+  return mine},
+ setItem(k,v){sessionStorage.setItem(k,v);localStorage.setItem(k,v)},
+ removeItem(k){const a=parse(sessionStorage.getItem(k)),b=parse(localStorage.getItem(k));sessionStorage.setItem(k,'');if(!a?.user||a.user.id===b?.user?.id)localStorage.removeItem(k)}
+};
+// الأدمن له مفتاح لوحده، فدخول المتجر ما يغيرش دخول لوحة التحكم
+const C=window.CONFIG, sb=C.SUPABASE_URL?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{flowType:'pkce',storage:tabStorage,...(/admin\.html$/.test(location.pathname)&&{storageKey:'labesny-admin'})}}):null;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>'EGP '+Number(n).toLocaleString('en');
@@ -21,7 +34,7 @@ const DB={
  async delProduct(id){sb?ok(await sb.from('products').delete().eq('id',id)):ls.set('products',(await this.products()).filter(p=>p.id!==id))},
  async user(){if(!sb)return ls.get('user');const u=(await sb.auth.getUser()).data.user;return u&&{id:u.id,email:u.email,...u.user_metadata}},
  async auth(email,password,signup){if(!sb){ls.set('user',{id:email,email});return}ok(await sb.auth[signup?'signUp':'signInWithPassword']({email,password}))},
- async logout(){sb?await sb.auth.signOut():ls.set('user',null)},
+ async logout(){sb?await sb.auth.signOut({scope:'local'}):ls.set('user',null)},
  async updateUser(d){sb?ok(await sb.auth.updateUser({data:d})):ls.set('user',{...ls.get('user'),...d})},
  async isAdmin(){return !sb||!!ok(await sb.rpc('is_admin'))},
  async orders(mine){if(!sb){const a=ls.get('orders',[]),u=ls.get('user');return mine?a.filter(o=>o.user_id===u?.id||(o.customer_email&&o.customer_email===u?.email?.toLowerCase())):a}
