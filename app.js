@@ -1,0 +1,62 @@
+let S,PR,U,slide=0;
+let cart=ls.get('cart',[]),wish=ls.get('wish',[]);
+const go=h=>location.hash===h?render():location.hash=h;
+const count=()=>cart.reduce((n,i)=>n+i.qty,0);
+function nav(r){$('#nav').innerHTML=`<a href="#home" class="logo"><img src="${esc(S.logo)}" alt="لبسني"></a><nav>${[['home','الرئيسية'],['cat/الملابس','الملابس'],['cat/الأحذية','الأحذية'],['cat/الإكسسوارات','الإكسسوارات'],['offers','العروض']].map(([h,t])=>`<a href="#${h}" class="${r===h?'on':''}">${t}</a>`).join('')}</nav>
+<div class="icons"><input id="q" placeholder="🔍 ابحث" aria-label="بحث"><a href="#wish" aria-label="المفضلة">♡</a><a href="#cart" aria-label="السلة">🛒<sup>${count()||''}</sup></a><a href="#${U?'settings':'login'}" class="av">${U?esc((U.name||U.email)[0].toUpperCase()):'👤'}</a></div>`;
+$('#q').onchange=e=>go('#search/'+e.target.value)}
+const card=p=>`<article class="card">${p.discount?`<span class="tag">${+p.discount}%-</span>`:''}<button class="heart" data-wish="${esc(p.id)}" aria-label="مفضلة">${wish.includes(p.id)?'♥':'♡'}</button><img src="${esc(p.image)}" alt=""><h3>${esc(p.name)}</h3>${p.sizes?`<select aria-label="المقاس">${p.sizes.split(',').map(s=>`<option>${esc(s.trim())}</option>`).join('')}</select>`:''}<div class="row"><span><b>${money(price(p))}</b> ${p.discount?`<s>${money(p.price)}</s>`:''}</span><button class="btn" data-add="${esc(p.id)}" aria-label="أضف للسلة">🛒</button></div></article>`;
+const grid=(t,a)=>`<div class="row"><h2>${t}</h2><a href="#all">عرض الكل ←</a></div><div class="grid">${a.map(card).join('')||'<p>مفيش منتجات هنا لسه.</p>'}</div>`;
+function home(){const s=S.slides[slide%S.slides.length]||{};return`<section class="hero"><img src="${esc(s.image)}" alt=""><div><h1>${esc(s.title)}</h1><a class="btn dark" href="#all">${esc(s.button)} ←</a></div>${S.slides.length>1?`<button class="prev" data-slide="-1">‹</button><button class="next" data-slide="1">›</button><span class="dots">${S.slides.map((_,i)=>i===slide%S.slides.length?'●':'○').join(' ')}</span>`:''}</section>
+<div class="cats">${S.categories.map(c=>`<a href="#cat/${esc(c.name)}"><img src="${esc(c.image)}" alt="">${esc(c.name)}</a>`).join('')}<a class="sale" href="#offers">${esc(S.banner)} 🎁</a></div>${grid(esc(S.bestTitle),PR.filter(p=>p.best))}`}
+const input=(n,ph,t='text',v='')=>`<input name="${n}" type="${t}" placeholder="${ph}" aria-label="${ph}" value="${esc(v)}" required>`;
+const authBox=(side,body)=>`<div class="auth"><aside><img src="${esc(S.logo)}" alt=""><p>${side}</p><i>${esc(S.footer)}</i></aside><section>${body}</section></div>`;
+const login=up=>authBox('كل اللي نفسك تلبسه .. في مكان واحد',`<h2>${up?'حساب جديد':'مرحباً بعودتك!'}</h2><form id="${up?'signup':'login'}">${input('email','البريد الإلكتروني','email')}${input('password','كلمة المرور','password')}${up?'':'<div class="row"><label><input type="checkbox" name="rem" checked> تذكرني</label><a href="#reset">نسيت كلمة المرور؟</a></div>'}<button class="btn">${up?'إنشاء الحساب':'تسجيل الدخول'}</button></form><button class="btn ghost" id="google">المتابعة باستخدام Google</button><p>${up?'<a href="#login">عندك حساب؟ سجل دخول</a>':'ليس لديك حساب؟ <a href="#signup">سجل الآن</a>'}</p>`);
+const reset=n=>authBox('🔒<br>لا تقلق، سنساعدك في استعادة كلمة المرور',`<h2>إعادة تعيين كلمة المرور</h2><form id="${n?'newpass':'reset'}">${n?input('password','كلمة المرور الجديدة','password'):input('email','البريد الإلكتروني','email')}<button class="btn">${n?'حفظ':'إرسال الرابط'}</button></form><a href="#login">العودة إلى تسجيل الدخول</a>`);
+function cartView(){const lines=cart.map((i,n)=>({...i,n,p:PR.find(p=>p.id===i.id)})).filter(i=>i.p),sub=lines.reduce((t,i)=>t+price(i.p)*i.qty,0);
+if(!lines.length)return'<div class="box"><h2>السلة فاضية</h2><a class="btn" href="#all">ابدأ التسوق</a></div>';
+return`<div class="row"><h2>🛒 سلة التسوق</h2><a href="#all">متابعة التسوق ←</a></div><div class="two"><div>${lines.map(i=>`<div class="box line"><img src="${esc(i.p.image)}" alt=""><div><h3>${esc(i.p.name)} ${esc(i.size)}</h3><b>${money(price(i.p))}</b></div><span><button data-qty="${i.n},1">+</button> ${i.qty} <button data-qty="${i.n},-1">−</button></span><button data-del="${i.n}" aria-label="حذف">🗑</button></div>`).join('')}</div>
+<form class="box" id="checkout"><p class="row">المجموع الفرعي<span>${money(sub)}</span></p><p class="row">رسوم التوصيل<span>${money(S.delivery)}</span></p><h3 class="row">المجموع الكلي<span>${money(sub+ +S.delivery)}</span></h3>${input('name','الاسم','text',U?.name)}${input('phone','رقم الهاتف','tel',U?.phone)}${input('address','العنوان','text',U?.address)}<p>الدفع عند الاستلام</p><button class="btn">إتمام الشراء ←</button></form></div>`}
+const side=r=>`<aside class="menu">${[['settings','الملف الشخصي'],['security','الأمان والخصوصية'],['notifications','الإشعارات'],['address','العناوين'],['payment','طرق الدفع'],['orders','طلباتي'],['about','حول التطبيق']].map(([h,t])=>`<a class="${r===h?'on':''}" href="#${h}">${t}</a>`).join('')}<button id="logout">تسجيل الخروج</button></aside>`;
+const save='<button class="btn">حفظ التغييرات</button>';
+async function account(r){let b;
+if(r==='orders'){b='<h2>طلباتي</h2>'+((await DB.orders(true)).map(o=>`<div class="box"><div class="row"><span>${new Date(o.created_at).toLocaleDateString('ar-EG')}</span><span class="tag static">${esc(o.status)}</span><b>${money(o.total)}</b></div><details><summary>تفاصيل الطلب</summary>${o.items.map(i=>`<p>${esc(i.name)} ${esc(i.size)} × ${+i.qty}</p>`).join('')}<p>${esc(o.address)}</p></details></div>`).join('')||'<p>لسه معملتش طلبات.</p>')}
+else if(r==='security')b=`<h2>الأمان والخصوصية</h2><form id="newpass">${input('password','كلمة المرور الجديدة','password')}${save}</form>`;
+else if(r==='notifications')b=`<h2>الإشعارات</h2><form id="profile"><label><input type="checkbox" name="notify" ${U.notify?'checked':''}> أرسلوا لي العروض بالبريد</label>${save}</form>`;
+else if(r==='address')b=`<h2>العناوين</h2><form id="profile">${input('address','العنوان','text',U.address)}${save}</form>`;
+else if(r==='payment')b='<h2>طرق الدفع</h2><p>المتاح حالياً: الدفع عند الاستلام.</p>';
+else if(r==='about')b=`<h2>حول التطبيق</h2><p>${esc(S.about)}</p>`;
+else b=`<h2>الملف الشخصي</h2><p>${esc(U.email)}</p><form id="profile">${input('name','الاسم','text',U.name)}${input('phone','رقم الهاتف','tel',U.phone)}${save}</form>`;
+return`<div class="account">${side(r)}<section class="box">${b}</section></div>`}
+async function render(){const h=decodeURIComponent(location.hash.slice(1))||'home',[r,a='']=h.split('/');nav(h);let v;
+if(['settings','security','notifications','address','payment','orders','about'].includes(r))v=U?await account(r):login();
+else if(r==='login'||r==='signup')v=login(r==='signup');
+else if(r==='reset'||r==='newpass')v=reset(r==='newpass');
+else if(r==='cart')v=cartView();
+else if(r==='cat')v=grid(esc(a),PR.filter(p=>p.category===a||S.categories.some(c=>c.group===a&&c.name===p.category)));
+else if(r==='offers')v=grid('العروض',PR.filter(p=>p.discount>0));
+else if(r==='wish')v=grid('المفضلة',PR.filter(p=>wish.includes(p.id)));
+else if(r==='search')v=grid('نتائج البحث',PR.filter(p=>p.name.includes(a)));
+else if(r==='all')v=grid('كل المنتجات',PR);
+else v=home();
+$('#app').innerHTML=v}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.add){const size=b.closest('.card').querySelector('select')?.value||'',x=cart.find(i=>i.id===d.add&&i.size===size);x?x.qty++:cart.push({id:d.add,size,qty:1});toast('اتضاف للسلة')}
+else if(d.wish)wish=wish.includes(d.wish)?wish.filter(i=>i!==d.wish):[...wish,d.wish];
+else if(d.qty){const[n,q]=d.qty.split(',').map(Number);cart[n].qty=Math.max(1,cart[n].qty+q)}
+else if(d.del)cart.splice(+d.del,1);
+else if(d.slide)slide=(slide+ +d.slide+S.slides.length)%S.slides.length;
+else if(b.id==='logout'){await DB.logout();U=null;return go('#home')}
+else if(b.id==='google')return sb?sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}):toast('محتاج ربط Supabase');
+else return;
+ls.set('cart',cart);ls.set('wish',wish);render()});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id==='login'||f.id==='signup'){await DB.auth(d.email,d.password,f.id==='signup');if(f.id==='login')ls.set('forget',!d.rem);sessionStorage.setItem('alive',1);U=await DB.user();if(!U)return toast('فعّل حسابك من رسالة البريد');go('#home')}
+else if(f.id==='reset'){if(!sb)return toast('محتاج ربط Supabase');ok(await sb.auth.resetPasswordForEmail(d.email,{redirectTo:location.origin+location.pathname+'?recover=1'}));toast('بعتنالك الرابط')}
+else if(f.id==='newpass'){if(sb)ok(await sb.auth.updateUser({password:d.password}));toast('تم تغيير كلمة المرور');go('#home')}
+else if(f.id==='profile'){if(f.elements.notify)d.notify=!!d.notify;await DB.updateUser(d);U=await DB.user();toast('تم الحفظ')}
+else if(f.id==='checkout'){if(!U){toast('سجل دخول الأول');return go('#login')}
+const items=cart.map(i=>{const p=PR.find(p=>p.id===i.id);return p&&{...i,name:p.name,price:price(p)}}).filter(Boolean);
+await DB.addOrder({user_id:U.id,...d,items,total:items.reduce((t,i)=>t+i.price*i.qty,+S.delivery)});cart=[];ls.set('cart',cart);toast('طلبك وصلنا');go('#orders')}});
+(async()=>{if(ls.get('forget')&&!sessionStorage.getItem('alive'))await DB.logout();[S,PR,U]=await Promise.all([DB.settings(),DB.products(),DB.user()]);theme(S);
+if(location.search.includes('recover'))location.hash='newpass';addEventListener('hashchange',render);render()})();
