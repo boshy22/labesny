@@ -70,7 +70,7 @@ else if(b.id==='logout'){await DB.logout();U=null;return go('#home')}
 else if(b.id==='lang'){lang=lang==='en'?'ar':'en';ls.set('lang',lang)}
 else if(b.id==='mode'){dark=!dark;ls.set('dark',dark)}
 else if(b.id==='chat'){const n=waNumber(S.whatsapp||S.phone);return n?window.open('https://wa.me/'+n):toast('رقم الواتساب لسه ما اتضافش')}
-else if(b.id==='google')return ls.set('forget',false),sb?sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}):toast('محتاج ربط Supabase');
+else if(b.id==='google')return ls.set('forget',false),sb?sb.auth.signInWithOAuth({provider:'google',options:{queryParams:{prompt:'select_account'},redirectTo:location.origin+location.pathname}}):toast('محتاج ربط Supabase');
 else return;
 ls.set('cart',cart);ls.set('wish',wish);render()});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));

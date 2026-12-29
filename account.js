@@ -25,9 +25,6 @@ return wrap('settings',A('الملف الشخصي','Profile'),A('تحديث بي
 
 let map,pin;
 // بيقرا الإحداثيات من نص أو من لينك خرايط جوجل
-function parseLoc(t){let s=String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/،/g,',');try{s=decodeURIComponent(s)}catch{}
-const n='(-?\\d{1,3}\\.\\d+)',m=s.match(new RegExp('!3d'+n+'!4d'+n))||s.match(new RegExp('(?:[?&](?:q|query|ll|destination)=|/search/|/place/)\\s*'+n+'\\s*,[\\s+]*'+n))||s.match(new RegExp('@'+n+','+n))||s.match(new RegExp('^\\s*'+n+'\\s*[, ]\\s*'+n+'\\s*$'));
-if(!m)return null;const a=+m[1],o=+m[2];return Math.abs(a)<=90&&Math.abs(o)<=180?a.toFixed(6)+','+o.toFixed(6):null}
 async function findLoc(){const q=$('#geoq').value.trim();if(!q)return;let v=parseLoc(q);
 if(!v&&/goo\.gl/i.test(q))return toast(A('اللينك المختصر مش بيتقري. افتحه وانسخ اللينك الطويل من فوق','Short links are not supported, open it and copy the full link'));
 if(!v&&!/^https?:/i.test(q))try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=eg&q='+encodeURIComponent(q))).json();if(r[0])v=(+r[0].lat).toFixed(6)+','+(+r[0].lon).toFixed(6)}catch{}

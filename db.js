@@ -16,6 +16,9 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>'EGP '+Number(n).toLocaleString('en');
 const price=p=>Math.round(p.price*(1-(p.discount||0)/100));
+function parseLoc(t){let s=String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/،/g,',');try{s=decodeURIComponent(s)}catch{}
+const n='(-?\\d{1,3}\\.\\d+)',m=s.match(new RegExp('!3d'+n+'!4d'+n))||s.match(new RegExp('(?:[?&](?:q|query|ll|destination)=|/search/|/place/)\\s*'+n+'\\s*,[\\s+]*'+n))||s.match(new RegExp('@'+n+','+n))||s.match(new RegExp('^\\s*'+n+'\\s*[, ]\\s*'+n+'\\s*$'));
+if(!m)return null;const a=+m[1],o=+m[2];return Math.abs(a)<=90&&Math.abs(o)<=180?a.toFixed(6)+','+o.toFixed(6):null}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',2500)};
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('مساحة المتصفح اتملت')}}};
 const ok=r=>{if(r.error){toast(r.error.message);throw r.error}return r.data};
