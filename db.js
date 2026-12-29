@@ -36,7 +36,7 @@ const DB={
  async saveProduct(p){p.id=p.id||crypto.randomUUID();if(sb)return ok(await sb.from('products').upsert(p));const a=await this.products(),i=a.findIndex(x=>x.id===p.id);i<0?a.unshift(p):a[i]=p;ls.set('products',a)},
  async delProduct(id){sb?ok(await sb.from('products').delete().eq('id',id)):ls.set('products',(await this.products()).filter(p=>p.id!==id))},
  async user(){if(!sb)return ls.get('user');const u=(await sb.auth.getUser()).data.user;return u&&{id:u.id,email:u.email,...u.user_metadata}},
- async auth(email,password,signup){if(!sb){ls.set('user',{id:email,email});return}ok(await sb.auth[signup?'signUp':'signInWithPassword']({email,password}))},
+ async auth(email,password,signup){if(!sb){ls.set('user',{id:email,email});return}ok(await sb.auth[signup?'signUp':'signInWithPassword']({email,password,...(signup&&{options:{emailRedirectTo:new URL('activated.html',location.href).href}})}))},
  async logout(){sb?await sb.auth.signOut({scope:'local'}):ls.set('user',null)},
  async updateUser(d){sb?ok(await sb.auth.updateUser({data:d})):ls.set('user',{...ls.get('user'),...d})},
  async isAdmin(){return !sb||!!ok(await sb.rpc('is_admin'))},
@@ -49,6 +49,7 @@ const DB={
  async customers(){if(!sb)return ls.get('customers',[]);return(await sb.from('customers').select('*')).data||[]},
  async saveCustomer(c){if(!sb){const a=ls.get('customers',[]),old=a.find(x=>x.email===c.email);ls.set('customers',[{created_at:new Date().toISOString(),...old,...c},...a.filter(x=>x.email!==c.email)]);return}ok(await sb.from('customers').upsert(c))},
  async addOrder(o){if(sb)return ok(await sb.from('orders').insert(o));ls.set('products',(await this.products()).map(p=>{const n=o.items.filter(i=>i.id===p.id).reduce((t,i)=>t+i.qty,0);if(p.stock!=null&&n>p.stock){toast('الكمية غير متوفرة');throw Error('stock')}return p.stock==null?p:{...p,stock:p.stock-n}}));ls.set('orders',[{...o,id:crypto.randomUUID(),status:'قيد التجهيز',created_at:new Date().toISOString()},...ls.get('orders',[])])},
+ async editOrder(id,d){sb?ok(await sb.from('orders').update(d).eq('id',id)):ls.set('orders',ls.get('orders',[]).map(o=>o.id===id?{...o,...d}:o))},
  async setStatus(id,status){sb?ok(await sb.from('orders').update({status}).eq('id',id)):ls.set('orders',ls.get('orders',[]).map(o=>o.id===id?{...o,status}:o))}
 };
 const ST={'قيد التجهيز':['wait','⏳'],'تم الشحن':['ship','🚚'],'تم التوصيل':['done','✅'],'ملغي':['off','✖']};

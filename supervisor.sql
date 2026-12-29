@@ -25,7 +25,7 @@ create policy staff_read on public.orders for select using(public.is_staff());
 drop policy if exists u on public.orders;
 create policy u on public.orders for update using(public.is_staff());
 revoke update on public.orders from anon, authenticated;
-grant update(status) on public.orders to authenticated;
+grant update(status,address,phone,location) on public.orders to authenticated;
 drop policy if exists i on public.orders;
 create policy i on public.orders for insert with check((user_id=auth.uid() and customer_email is null) or public.is_staff());
 drop policy if exists admin_all on public.customers;
