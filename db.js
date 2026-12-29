@@ -25,7 +25,7 @@ const DB={
  async updateUser(d){sb?ok(await sb.auth.updateUser({data:d})):ls.set('user',{...ls.get('user'),...d})},
  async isAdmin(){return !sb||!!ok(await sb.rpc('is_admin'))},
  async orders(mine){if(!sb){const a=ls.get('orders',[]);return mine?a.filter(o=>o.user_id===ls.get('user')?.id):a}let q=sb.from('orders').select('*').order('created_at',{ascending:false});if(mine)q=q.eq('user_id',(await this.user()).id);return ok(await q)},
- async addOrder(o){if(sb)return ok(await sb.from('orders').insert(o));ls.set('orders',[{...o,id:crypto.randomUUID(),status:'قيد التجهيز',created_at:new Date().toISOString()},...ls.get('orders',[])])},
+ async addOrder(o){if(sb)return ok(await sb.from('orders').insert(o));ls.set('products',(await this.products()).map(p=>{const n=o.items.filter(i=>i.id===p.id).reduce((t,i)=>t+i.qty,0);if(p.stock!=null&&n>p.stock){toast('الكمية غير متوفرة');throw Error('stock')}return p.stock==null?p:{...p,stock:p.stock-n}}));ls.set('orders',[{...o,id:crypto.randomUUID(),status:'قيد التجهيز',created_at:new Date().toISOString()},...ls.get('orders',[])])},
  async setStatus(id,status){sb?ok(await sb.from('orders').update({status}).eq('id',id)):ls.set('orders',ls.get('orders',[]).map(o=>o.id===id?{...o,status}:o))}
 };
 const ST={'قيد التجهيز':['wait','⏳'],'تم الشحن':['ship','🚚'],'تم التوصيل':['done','✅'],'ملغي':['off','✖']};
