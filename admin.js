@@ -42,7 +42,7 @@ const sw=(n,l,on,dis)=>`<label class="sw"><input type="checkbox" name="${n}" ${o
 const views={home,
 products:()=>{const C=cats(),f=(C.find(c=>c[0]===flt)||C[0])[2],out=PR.filter(p=>p.stock===0).length;
 return head(T('إدارة المنتجات','Products'),`${T('إجمالي المنتجات','Total')}: ${PR.length}`,`<button class="btn" id="add">+ ${T('إضافة منتج جديد','New product')}</button>`)+chips(C.map(c=>[c[0],c[1],PR.filter(c[2]).length]))+
-(form?`<form class="box cols" id="product"><h2>${edit.id?'تعديل منتج':'إضافة منتج'}</h2>${field('name','الاسم',edit.name)}<label>القسم<select name="category">${S.categories.map(c=>`<option ${c.name===edit.category?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>${field('price','السعر',edit.price,'number')}${field('discount','الخصم %',edit.discount||0,'number')}${field('stock','المخزون (فاضي = غير محدود)',edit.stock??'','number')}${field('sizes','المقاسات (M,L,XL)',edit.sizes)}${upload('image',edit.image)}<button class="btn">حفظ المنتج</button><button type="button" id="cancel">إغلاق</button></form>`:'')+
+(form?`<form class="box cols" id="product"><h2>${edit.id?'تعديل منتج':'إضافة منتج'}</h2>${field('name','الاسم',edit.name)}<label>القسم<select name="category">${S.categories.map(c=>`<option ${c.name===edit.category?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>${field('price','السعر',edit.price,'number')}${field('discount','الخصم %',edit.discount||0,'number')}${field('stock','المخزون (فاضي = غير محدود)',edit.stock??'','number')}${field('sizes','المقاسات (M,L,XL)',edit.sizes)}${upload('image',edit.image)}<label class="wide">المواصفات<textarea name="description" rows="5" placeholder="الخامة، المقاسات، طريقة الغسيل...">${esc(edit.description)}</textarea></label><div class="wide"><label>صور إضافية (تقدر تختار أكتر من صورة)<input type="file" accept="image/*" name="images" multiple></label><div class="tools">${(edit.images||[]).map((u,i)=>`<span data-k="${i}"><img class="pic" src="${esc(u)}" alt=""> <button type="button" data-rmimg="1" aria-label="حذف الصورة">✕</button></span>`).join('')}</div></div><button class="btn">حفظ المنتج</button><button type="button" id="cancel">إغلاق</button></form>`:'')+
 stats([[T('إجمالي المنتجات','Products'),PR.length],[T('المتوفر','In stock'),PR.length-out],[T('نفد من المخزن','Out of stock'),out]])+
 paged([T('الصورة','Image'),T('اسم المنتج','Name'),T('القسم','Category'),T('السعر','Price'),T('المخزون','Stock'),T('الحالة','Status'),T('إجراءات','Actions')],PR.filter(p=>f(p)&&hit(p.name,p.category)).map(p=>`<tr><td><img class="pic" src="${esc(p.image)}" alt=""></td><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${money(price(p))}</td><td>${p.stock??'∞'}</td><td><span class="status ${p.stock===0?'off':'done'}">${p.stock===0?T('نفد','Out'):T('متوفر','Available')}</span></td><td><button data-edit="${esc(p.id)}" aria-label="edit">✏️</button> <button data-delp="${esc(p.id)}">🗑</button></td></tr>`))},
 orders:()=>{const t=O.filter(today),rows=[];for(const o of O.filter(o=>STF[flt]?.(o)??true).filter(o=>hit(num(o),o.name,o.phone))){
@@ -82,6 +82,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 if(b.id==='lang'){lang=T('en','ar');ls.set('alang',lang);render()}
 else if(b.id==='mode'){light=!light;ls.set('alight',light);render()}
 else if(b.id==='add'){tab='products';edit={};form=true;render();scrollTo(0,0)}
+else if(d.rmimg)b.closest('span').remove();
 else if(b.id==='cancel'){form=false;content()}
 else if(d.flt){flt=d.flt;page=0;content()}
 else if(d.page){page+=+d.page;content()}
@@ -102,7 +103,10 @@ if(f.id==='alogin'){await DB.auth(f.elements.email.value,f.elements.password.val
 if(f.id==='pass'){if(sb)ok(await sb.auth.updateUser({password:f.elements.password.value}));f.reset();return toast(sb?'تم تغيير كلمة المرور':'محتاج ربط Supabase')}
 if(f.id==='site'){await collect();await DB.saveSettings(S)}
 else{const d=Object.fromEntries(new FormData(f)),file=f.elements.image.files[0],image=file?await readImg(file):edit.image;if(!d.name||!(d.price>0)||!image)return toast('الاسم والسعر والصورة مطلوبين');
-await DB.saveProduct({...(edit.id&&{id:edit.id}),name:d.name,category:d.category,price:+d.price,discount:Math.min(90,Math.max(0,+d.discount)),sizes:d.sizes,stock:d.stock===''?null:Math.max(0,Math.floor(+d.stock)),image,best:!!edit.best});edit={};form=false;PR=await DB.products()}
+const images=[...f.querySelectorAll('[data-k]')].map(x=>edit.images[x.dataset.k]);
+for(const x of f.elements.images.files)images.push(await readImg(x));
+const description=d.description.trim();
+await DB.saveProduct({...((description||edit.description!=null)&&{description}),...((images.length||edit.images)&&{images}),...(edit.id&&{id:edit.id}),name:d.name,category:d.category,price:+d.price,discount:Math.min(90,Math.max(0,+d.discount)),sizes:d.sizes,stock:d.stock===''?null:Math.max(0,Math.floor(+d.stock)),image,best:!!edit.best});edit={};form=false;PR=await DB.products()}
 toast('تم الحفظ');content()});
 (async()=>{U=await DB.user();if(sb&&!(U&&await DB.isAdmin())){document.body.classList.toggle('light',light);$('#app').innerHTML='<form class="box narrow" id="alogin"><h2>دخول الأدمن</h2><input name="email" type="email" placeholder="البريد" required><input name="password" type="password" placeholder="كلمة المرور" required><button class="btn">دخول</button><a href="index.html">العودة للمتجر</a></form>';return}
 await load();render();setInterval(async()=>{if((tab==='home'||tab==='orders')&&!q){const n=O.length;await load();render();if(O.length>n&&S.notifyOrders!==false)toast('🔔 طلب جديد')}},30000)})();
