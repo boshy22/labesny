@@ -1,2 +1,4 @@
-// سيبهم فاضيين = وضع تجريبي (البيانات في متصفحك بس). حط مفاتيح Supabase للتشغيل الحقيقي.
-window.CONFIG={SUPABASE_URL:'',SUPABASE_ANON_KEY:''};
+window.CONFIG={
+  SUPABASE_URL:'https://wndwhtuntqbjwlhaqeau.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_الصق_المفتاح_هنا'
+};
